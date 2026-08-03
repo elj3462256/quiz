@@ -16,6 +16,7 @@ public interface QuestionOptionDao extends JpaRepository<QuestionOption, Long> {
 	@Query(value = "SELECT * FROM question_option WHERE question_id = ?1 ORDER BY id ASC", //
 			nativeQuery = true)
 	public List<QuestionOption> findByQuestionId(Long questionId);
+	
 	@Modifying
 	@Query(value = "INSERT INTO question_option (question_id, option_code, option_text) "//
 			+ " VALUES (:questionId, :optionCode, :optionText)", nativeQuery = true)
@@ -23,9 +24,16 @@ public interface QuestionOptionDao extends JpaRepository<QuestionOption, Long> {
 			@Param("questionId") Long questionId, //
 			@Param("optionCode") String optionCode,//
 			@Param("optionText") String optionText);
+	
 	@Modifying
 	@Query(value = "DELETE FROM question_option WHERE question_id "
 			+ " IN (SELECT id FROM question WHERE quiz_id = ?1)", nativeQuery = true)
 	public void deleteByQuizId(Long quizId);
+	
+	@Modifying
+	@Query(value = "DELETE FROM question_option WHERE question_id IN ("//
+			+ " SELECT id FROM question WHERE quiz_id IN (:quizIds))", //
+			nativeQuery = true)
+	public void deleteByQuizIds(@Param("quizIds") List<Long> quizIds);
 
 }

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.quiz.dto.ApiResponse;
 import com.example.quiz.dto.QuestionResponse;
+import com.example.quiz.dto.QuizDeleteRequest;
 import com.example.quiz.dto.QuizRequest;
 import com.example.quiz.dto.QuizResponseDto;
 import com.example.quiz.service.QuizService;
@@ -63,4 +64,15 @@ public class QuizController {
 		List<QuestionResponse> questions = quizService.getQuestionsByQuizId(id);
 		return ResponseEntity.ok(questions);
 	}
+	/**
+	    * 5. 批次刪除問卷
+	    * POST /api/quiz/delete
+	    */
+	   @PostMapping("/delete")
+	   public ResponseEntity<ApiResponse> deleteQuizzes(//
+	   		@Valid @RequestBody QuizDeleteRequest request) {
+	       quizService.deleteQuizzes(request.getQuizIds());
+	       return ResponseEntity.ok(ApiResponse.success("Quizzes deleted successfully!!"));
+	   }
+
 }

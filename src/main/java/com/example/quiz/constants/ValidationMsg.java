@@ -15,6 +15,8 @@ public class ValidationMsg {
    
    public static final String QUIZ_QUESTION_REQUIRED = "Qustion required!!";
 
+   public static final String QUIZ_IDS_REQUIRED = "Quiz IDs list cannot be empty!!";
+
    // Question Validation
    public static final String QUESTION_NUM_REQUIRED = "Question number cannot be null!!";
   

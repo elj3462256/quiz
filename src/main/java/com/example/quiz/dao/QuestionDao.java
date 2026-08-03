@@ -28,7 +28,12 @@ public interface QuestionDao extends JpaRepository<Question, Long> {
 	@Modifying
 	@Query(value = "DELETE FROM question WHERE quiz_id = ?1", nativeQuery = true)
 	public void deleteByQuizId(Long quizId);
+	
 	@Query(value = "SELECT LAST_INSERT_ID()", nativeQuery = true)
 	public Long getLastInsertedId();
+	
+	@Modifying
+	@Query(value = "DELETE FROM question WHERE quiz_id IN (:quizIds)", nativeQuery = true)
+	public void deleteByQuizIds(@Param("quizIds") List<Long> quizIds);
 
 }

@@ -1,25 +1,21 @@
 package com.example.quiz.dao;
 
 import java.util.List;
-import java.util.Map;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.example.quiz.entity.ResponseDetail;
 
 @Repository
 public interface ResponseDetailDao extends JpaRepository<ResponseDetail, Long> {
-    
-    // 查看明細：撈出某次填答的所有題目答案
-    List<ResponseDetail> findByQuizResponseId(Long responseId);
 
-    // 【統計神隊友】傳入問題 ID，直接統計該題各選項的得票數
-    @Query("SELECT rd.questionOption.id AS optionId, COUNT(rd.id) AS voteCount " +
-           "FROM ResponseDetail rd " +
-           "WHERE rd.question.id = :questionId " +
-           "GROUP BY rd.questionOption.id")
-    List<Map<String, Object>> countVotesByQuestionId(@Param("questionId") Long questionId);
+    // 依填寫主檔 (QuizResponse) 的 ID 取得所有細項回答
+    List<ResponseDetail> findByResponseId(Long responseId);
+
+    // 統計特定題目選取某個選項的次數 (用於統計圖表)
+    long countByQuestionIdAndOptionId(Long questionId, Long optionId);
+
+    // 依據問題 ID 取得所有填寫結果 (用於統計文字分析或單題統計)
+    List<ResponseDetail> findByQuestionId(Long questionId);
 }

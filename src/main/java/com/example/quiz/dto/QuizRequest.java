@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import com.example.quiz.constants.ValidationMsg;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -18,10 +19,13 @@ public class QuizRequest {
 	@NotBlank(message = ValidationMsg.QUIZ_DESCRIPTION_REQUIRED)
 	private String description;
 	@NotNull(message = ValidationMsg.QUIZ_START_DATE_REQUIRED)
+	@JsonProperty("startDate")
 	private LocalDate startDate;
 	@NotNull(message = ValidationMsg.QUIZ_END_DATE_REQUIRED)
+	@JsonProperty("endDate")
 	private LocalDate endDate;
 	@NotNull(message = ValidationMsg.QUIZ_PUBLISHED_REQUIRED)
+	@JsonProperty("isPublished")
 	private Boolean isPublished = false;
 	@NotEmpty(message = ValidationMsg.QUIZ_QUESTION_REQUIRED)
 	@Valid
