@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.quiz.dto.ApiResponse;
+import com.example.quiz.dto.FillQuizRequest;
 import com.example.quiz.dto.QuestionResponse;
 import com.example.quiz.dto.QuizDeleteRequest;
 import com.example.quiz.dto.QuizRequest;
@@ -73,6 +74,16 @@ public class QuizController {
 	   		@Valid @RequestBody QuizDeleteRequest request) {
 	       quizService.deleteQuizzes(request.getQuizIds());
 	       return ResponseEntity.ok(ApiResponse.success("Quizzes deleted successfully!!"));
+	   }
+	   /**
+	    * 6. 填寫並提交問卷
+	    * POST /api/quiz/fill
+	    */
+	   @PostMapping("/fill")
+	   public ResponseEntity<ApiResponse> fillQuiz(@Valid @RequestBody FillQuizRequest request) {
+	       quizService.fillQuiz(request);
+	       return ResponseEntity.status(HttpStatus.CREATED)
+	               .body(ApiResponse.success("Quiz submitted successfully!!"));
 	   }
 
 }
