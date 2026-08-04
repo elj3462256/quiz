@@ -13,8 +13,9 @@ import com.example.quiz.entity.ResponseDetail;
 @Repository
 public interface ResponseDetailDao extends JpaRepository<ResponseDetail, Long> {
 
-    // 依填寫主檔 (QuizResponse) 的 ID 取得所有細項回答
-    List<ResponseDetail> findByResponseId(Long responseId);
+	/* 依據 response_id 查出該次提交的所有回答細節 */
+	@Query(value = "SELECT * FROM response_detail WHERE response_id = ?1", nativeQuery = true)
+	public List<ResponseDetail> findByResponseId(Long responseId);
 
     // 統計特定題目選取某個選項的次數 (用於統計圖表)
     long countByQuestionIdAndOptionId(Long questionId, Long optionId);

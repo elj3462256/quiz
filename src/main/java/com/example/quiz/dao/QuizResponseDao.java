@@ -29,5 +29,10 @@ public interface QuizResponseDao extends JpaRepository<QuizResponse, Long> {
     		@Param("userEmail") String userEmail);
     @Query(value = "SELECT LAST_INSERT_ID()", nativeQuery = true)
     public Long getLastInsertedId();
+    
+    /* 依據問卷 ID 查出所有填答紀錄 (依提交時間遞減排序) */
+	@Query(value = "SELECT * FROM quiz_response WHERE quiz_id = ?1 " //
+			+ " ORDER BY submitted_at DESC", nativeQuery = true)
+	public List<QuizResponse> findByQuizId(Long quizId);
 
 }

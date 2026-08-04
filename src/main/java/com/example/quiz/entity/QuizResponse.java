@@ -25,7 +25,7 @@ public class QuizResponse {
 	@Column(name = "quiz_id", nullable = false)
 	private Long quizId;
 	@Column(name = "user_email", nullable = false)
-	private Long userEmail;
+	private String userEmail;
 	@Column(name = "submitted_at", insertable = false, updatable = false)
 	private LocalDateTime submittedAt;
 	public Long getId() {
@@ -40,10 +40,10 @@ public class QuizResponse {
 	public void setQuizId(Long quizId) {
 		this.quizId = quizId;
 	}
-	public Long getUserId() {
+	public String getUserId() {
 		return userEmail;
 	}
-	public void setUserId(Long userId) {
+	public void setUserId(String userId) {
 		this.userEmail = userId;
 	}
 	public LocalDateTime getSubmittedAt() {
@@ -52,6 +52,13 @@ public class QuizResponse {
 	public void setSubmittedAt(LocalDateTime submittedAt) {
 		this.submittedAt = submittedAt;
 	}
+	public String getUserEmail() {
+		return userEmail;
+	}
+	public void setUserEmail(String userEmail) {
+		this.userEmail = userEmail;
+	}
+	
 }
 
 

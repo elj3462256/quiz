@@ -18,6 +18,8 @@ import com.example.quiz.dto.QuestionResponse;
 import com.example.quiz.dto.QuizDeleteRequest;
 import com.example.quiz.dto.QuizRequest;
 import com.example.quiz.dto.QuizResponseDto;
+import com.example.quiz.dto.QuizStatResponse;
+import com.example.quiz.dto.QuizSubmissionResponse;
 import com.example.quiz.service.QuizService;
 
 import jakarta.validation.Valid;
@@ -84,6 +86,26 @@ public class QuizController {
 	       quizService.fillQuiz(request);
 	       return ResponseEntity.status(HttpStatus.CREATED)
 	               .body(ApiResponse.success("Quiz submitted successfully!!"));
+	   }
+	   /**
+	    * 7. 透過問卷 ID 取得該張問卷所有填答者的回答
+	    * GET /api/quiz/{id}/submissions
+	    */
+	   @GetMapping("/{id}/submissions")
+	   public ResponseEntity<List<QuizSubmissionResponse>> getQuizSubmissions(//
+	   		@PathVariable("id") Long id) {
+	       List<QuizSubmissionResponse> submissions = quizService.getQuizSubmissions(id);
+	       return ResponseEntity.ok(submissions);
+	   }
+	   
+	   /**
+	    * 8. 取得問卷統計結果
+	    * GET /api/quiz/{id}/statistics
+	    */
+	   @GetMapping("/{id}/statistics")
+	   public ResponseEntity<QuizStatResponse> getQuizStatistics(@PathVariable("id") Long id) {
+	       QuizStatResponse statistics = quizService.getQuizStatistics(id);
+	       return ResponseEntity.ok(statistics);
 	   }
 
 }
