@@ -1,5 +1,6 @@
 package com.example.quiz.controller;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.quiz.dao.UserDao;
 import com.example.quiz.dto.ApiResponse;
 import com.example.quiz.dto.FillQuizRequest;
 import com.example.quiz.dto.QuestionResponse;
@@ -20,6 +22,9 @@ import com.example.quiz.dto.QuizRequest;
 import com.example.quiz.dto.QuizResponseDto;
 import com.example.quiz.dto.QuizStatResponse;
 import com.example.quiz.dto.QuizSubmissionResponse;
+import com.example.quiz.dto.UserLoginRequest;
+import com.example.quiz.dto.UserRegisterRequest;
+import com.example.quiz.entity.User;
 import com.example.quiz.service.QuizService;
 
 import jakarta.validation.Valid;
@@ -107,5 +112,56 @@ public class QuizController {
 	       QuizStatResponse statistics = quizService.getQuizStatistics(id);
 	       return ResponseEntity.ok(statistics);
 	   }
+	   
+		// 1. 注入你現有的 UserDao，以便直接把資料存入 user 資料表
+		@Autowired
+		private UserDao userDao;
 
+		/**
+		 * 9. 使用者註冊新帳號 (含 Email 重複安全檢查)
+		 * POST /api/quiz/register
+		 */
+		@PostMapping("/register")
+		public ResponseEntity<ApiResponse> registerUser(@Valid @RequestBody UserRegisterRequest request) {
+			
+			// 🔴 【新增防禦】利用內建方法檢查 Email 是否已被註冊過
+			if (userDao.existsByEmail(request.getEmail())) {
+				// 如果重複，直接回傳 400 錯誤與自訂的貼心提示訊息，不讓程式碼往下崩潰
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(ApiResponse.failure("該電子郵件已被註冊，請更換其他 Email！"));
+			}
+
+			// 如果沒重複，順利進行封裝與寫入
+			User newUser = new User();
+			newUser.setName(request.getName());
+			newUser.setPhone(request.getPhone());
+			newUser.setPassword(request.getPassword());
+			newUser.setEmail(request.getEmail());
+			newUser.setAge(request.getAge());
+			newUser.setCreatedAt(LocalDateTime.now());
+
+			userDao.save(newUser);
+
+			return ResponseEntity.status(HttpStatus.CREATED)
+					.body(ApiResponse.success("User registered successfully!!"));
+		}
+		/**
+		 * 10. 使用者登入驗證 (比對 MySQL 資料庫帳密)
+		 * POST /api/quiz/login
+		 */
+		@PostMapping("/login")
+		public ResponseEntity<ApiResponse> loginUser(@Valid @RequestBody UserLoginRequest request) {
+			// 1. 根據 Email 尋找使用者
+			User user = userDao.findByEmail(request.getEmail())
+					.orElseThrow(() -> new IllegalArgumentException("該電子郵件尚未註冊！！"));
+
+			// 2. 比對明文密碼是否一致 (實務上建議用 BCrypt，此處配合你目前的資料表原始結構)
+			if (!user.getPassword().equals(request.getPassword())) {
+				return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+						.body(ApiResponse.failure("密碼輸入錯誤，請重新確認！！"));
+			}
+
+			// 3. 驗證成功，將使用者的 name 封裝進 ApiResponse 回傳給前端
+			return ResponseEntity.ok(ApiResponse.success("登入成功！！", user.getName()));
+		}
 }
